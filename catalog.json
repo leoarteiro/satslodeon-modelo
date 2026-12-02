@@ -1,0 +1,107 @@
+{
+  "lightningAddress": "",
+  "goal": {
+    "label": "🎬 Ajude a manter este cinema no ar",
+    "raisedSats": 0,
+    "targetSats": 100000
+  },
+  "blossomServers": [
+    "https://blossom.primal.net",
+    "https://nostr.download",
+    "https://blossom.band"
+  ],
+  "works": [
+    {
+      "id": "sita",
+      "title": "Sita Sings the Blues",
+      "description": "Nina Paley, 2009.",
+      "video": {
+        "sha256": null,
+        "ext": ".mp4",
+        "fallback": [
+          "https://dn800305.us.archive.org/0/items/Sita_Sings_the_Blues/Sita_Sings_the_Blues_large.mp4"
+        ],
+        "hls": {
+          "sha256": "20a80750e26b3c3a54d9eaad4ffa16337ce1cfceb69f690ffc11ea4100962b51",
+          "ext": ".m3u8",
+          "fallback": []
+        }
+      },
+      "poster": {
+        "sha256": "27775db812453b0e83cae5485953e2d528d728abf4fbd2a63c782fa8551daad6",
+        "ext": ".webp",
+        "fallback": [
+          "posters/sita.webp"
+        ]
+      }
+    },
+    {
+      "id": "bunny",
+      "title": "Big Buck Bunny",
+      "description": "Blender Foundation, 2008 · CC BY (studio.blender.org).",
+      "video": {
+        "sha256": null,
+        "ext": ".mp4",
+        "fallback": [
+          "https://storage.googleapis.com/exoplayer-test-media-0/BigBuckBunny_320x180.mp4"
+        ],
+        "hls": {
+          "sha256": "e05322684621731d3c5f293d0c9909409dd0d6b7b2e01b5d9b2abdf48bd8d3d5",
+          "ext": ".m3u8",
+          "fallback": []
+        }
+      },
+      "poster": {
+        "sha256": "ddf3c37e2c7418d2c00f9543e8bad1b823a8e267ddb737e1a209766fc26beb6d",
+        "ext": ".webp",
+        "fallback": [
+          "posters/bunny.webp"
+        ]
+      }
+    },
+    {
+      "id": "sintel",
+      "title": "Sintel",
+      "description": "Blender Foundation, 2010 · CC BY (studio.blender.org). Legendado em português.",
+      "video": {
+        "sha256": null,
+        "ext": ".mp4",
+        "fallback": [],
+        "hls": {
+          "sha256": "b20e2ca66073126deadb31ccff2900aca2c483780bdee23517c6606de6888be2",
+          "ext": ".m3u8",
+          "fallback": []
+        }
+      },
+      "poster": {
+        "sha256": "2db0031f33505b7a0c32fed363ae9075c1ae8ab648179de5ccb4c3e4ca1f86e4",
+        "ext": ".webp",
+        "fallback": [
+          "posters/sintel.webp"
+        ]
+      }
+    },
+    {
+      "id": "viagem-a-lua",
+      "title": "Viagem à Lua",
+      "description": "Georges Méliès, 1902 · domínio público. Filme mudo.",
+      "video": {
+        "sha256": null,
+        "ext": ".mp4",
+        "fallback": [],
+        "hls": {
+          "sha256": "d44e65ee46023bd14abf7783dac201ea6b0b3d8c884b72fe15a65b2d564a47c1",
+          "ext": ".m3u8",
+          "fallback": []
+        }
+      },
+      "poster": {
+        "sha256": "becad5eeb8dad0b302a2af1b9e6287b3b68fc2dae5dcd8a17743b2f9ad3203fb",
+        "ext": ".webp",
+        "fallback": [
+          "posters/viagem-a-lua.webp"
+        ]
+      }
+    }
+  ]
+}

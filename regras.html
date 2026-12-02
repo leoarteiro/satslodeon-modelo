@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121212">
+  <title>Regras e privacidade</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .wrap { max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; }
+    .step { background: var(--surface); border-radius: var(--radius); padding: 16px; margin-top: 14px; }
+    .step h2 { margin: 0 0 8px; font-size: 17px; }
+    .step p, .step li { color: var(--muted); font-size: 15px; line-height: 1.5; }
+    .step p { margin: 0 0 10px; }
+    .step ul, .step ol { margin: 0 0 10px; padding-left: 20px; }
+    .step li { margin-bottom: 6px; }
+    .step b { color: var(--text); }
+    .notice { border-left: 4px solid var(--accent); }
+    .todo { background: #5a4500; color: #ffe08a; padding: 0 4px; border-radius: 4px; }
+    code { word-break: break-all; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a href="./">← Voltar</a>
+    <h1>Regras e privacidade</h1>
+
+    <!-- MODELO: este texto é um ponto de partida, não um documento jurídico revisado.
+         Troque tudo o que está marcado em amarelo (class="todo"), apague o que não vale para o seu projeto
+         e, se puder, peça a alguém da área jurídica para revisar. Depois apague o aviso abaixo. -->
+    <section class="step notice">
+      <h2>⚠️ Modelo: revise antes de usar</h2>
+      <p>Estas regras vieram do modelo e ainda não foram adaptadas a este cinema. Quem mantém o site precisa revisá-las
+        e apagar este aviso.</p>
+    </section>
+
+    <section class="step">
+      <h2>1. O que é este cinema</h2>
+      <p>Uma vitrine de filmes independentes mantida por <span class="todo">[quem mantém: seu nome, coletivo ou organização]</span>,
+        em <span class="todo">[cidade/país]</span>. O público pode apoiar as obras com sats, pela rede Lightning.</p>
+      <p>Ele funciona sobre <b>redes abertas</b> que não pertencem a ninguém:</p>
+      <ul>
+        <li>os vídeos ficam em servidores <b>Blossom</b> (e em outras hospedagens indicadas no catálogo);</li>
+        <li>o catálogo pode ser publicado em <b>relays Nostr</b>, assinado pela chave do projeto;</li>
+        <li>no Wi-Fi, espectadores trocam pedaços de vídeo entre si (<b>P2P</b>).</li>
+      </ul>
+    </section>
+
+    <section class="step">
+      <h2>2. Seus dados</h2>
+      <p><b>Não há conta, cadastro nem cookies de rastreamento.</b> O site não tem servidor próprio que guarde dados de quem assiste.</p>
+      <ul>
+        <li><b>Seu endereço IP</b> fica visível para os serviços que o site acessa: a hospedagem do site, os servidores de vídeo,
+          os relays Nostr, os rastreadores P2P e, no Wi-Fi, os outros espectadores com quem você troca pedaços de vídeo.</li>
+        <li>No seu aparelho, o site guarda uma cópia das próprias páginas para abrir mais rápido. Para apagá-la, limpe os dados do site no navegador.</li>
+        <li><b>Ao apoiar com sats</b>, o valor e, se você preencher, o nome e a mensagem vão para o serviço que gera a cobrança
+          Lightning do destinatário (<span class="todo">[nome da sua carteira ou serviço]</span>).</li>
+        <!-- Se você ligar a contagem de visualizações (stats no catalog.json), descreva aqui o serviço usado e o que ele recebe. -->
+      </ul>
+    </section>
+
+    <section class="step">
+      <h2>3. Apoios em sats</h2>
+      <ul>
+        <li>O apoio vai <b>direto para a carteira mostrada</b> antes do pagamento. Confira antes de pagar.</li>
+        <li>Os apoios são usados para <span class="todo">[para que vai o dinheiro: as obras, o próximo filme, manter o site…]</span>.</li>
+        <li>É <b>voluntário e não tem reembolso</b>: não compra a obra e não dá direito a contrapartida, a não ser quando uma recompensa estiver anunciada.</li>
+      </ul>
+    </section>
+
+    <section class="step">
+      <h2>4. Obras e criadores</h2>
+      <p>Quem envia ou autoriza uma obra <b>declara</b> que tem todos os direitos sobre ela e sobre tudo o que ela contém
+        (imagens, músicas, vozes, trechos de terceiros), tem a autorização de imagem e voz de quem aparece e responde pelo conteúdo.</p>
+      <p>O criador <b>continua dono da obra</b> e pode pedir a retirada quando quiser.</p>
+      <p><b>Não aceitamos:</b> conteúdo sem direitos autorais ou de imagem; qualquer exploração ou sexualização de crianças e adolescentes;
+        ódio, discriminação ou incitação à violência; golpes e crimes.</p>
+    </section>
+
+    <section class="step">
+      <h2>5. Denúncias e retirada</h2>
+      <p>Se uma obra viola seus direitos ou a lei, fale com o projeto (seção 7) informando a obra e o motivo. Podemos tirar a obra do catálogo
+        enquanto analisamos. Retiramos a obra do <b>nosso catálogo</b>; cópias guardadas por terceiros (outros servidores, a rede P2P) estão fora do nosso controle.</p>
+    </section>
+
+    <section class="step">
+      <h2>6. Sem garantias</h2>
+      <p>O site é oferecido <b>como está</b>. Ele depende de servidores e redes de terceiros, que podem ficar fora do ar ou apagar arquivos.
+        Nada aqui tira direitos que a lei garante a você.</p>
+    </section>
+
+    <section class="step">
+      <h2>7. Contato</h2>
+      <p><span class="todo">[como falar com o projeto: perfil Nostr, e-mail ou outra forma]</span></p>
+    </section>
+  </div>
+</body>
+</html>
