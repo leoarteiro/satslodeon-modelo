@@ -20,6 +20,10 @@ export const CONFIG = {
   // Cópia do catálogo na web, usada só por um app Android quando o Nostr falha. Deixe "".
   remoteCatalogUrl: "",
 
+  // Endereço público do seu site (ex.: "https://seunome.github.io/meu-cinema/"), usado nos links de
+  // compartilhar e no código para incorporar vídeos. Vazio (""): usa o endereço em que o site está aberto.
+  siteUrl: "",
+
   // Página que explica como enviar uma obra para o seu cinema ("" esconde o link).
   publishWorkPage: "",
   // Endereço do código-fonte deste site. Se você MUDAR o código (qualquer arquivo de js/, css/ ou das

@@ -68,7 +68,7 @@ faça a mudança e clique em **Commit changes**. O site se atualiza sozinho em u
 
 | Arquivo | O que trocar |
 |---|---|
-| `js/config.js` | **O principal.** Nome, título da página inicial, frase, aviso do topo, texto do apoio e chave Nostr. Cada linha tem um comentário explicando. |
+| `js/config.js` | **O principal.** Nome, título da página inicial, frase, aviso do topo, texto do apoio, chave Nostr e o endereço do site (`siteUrl`, usado nos links de compartilhar). Cada linha tem um comentário explicando. |
 | `manifest.webmanifest` | `name`, `short_name` e `description`: é o nome que aparece quando alguém instala o site como app. |
 | `icon.svg` | O ícone do site e do app instalado (formato SVG, quadrado). |
 | `regras.html` | As regras e a política de privacidade. O modelo traz um rascunho com os trechos a preencher **marcados em amarelo**. Revise tudo e apague o aviso do topo. |
@@ -115,6 +115,22 @@ Tudo o que o público vê (obras, meta, carteira) está em `catalog.json`. Os ca
 
 Dica: o arquivo precisa continuar sendo JSON válido (vírgulas entre os itens, aspas retas). Se o site parar de mostrar
 as obras depois de uma edição, cole o conteúdo em um validador de JSON para achar o erro.
+
+### Compartilhar e incorporar
+
+Cada vídeo tem o botão **↗ Compartilhar**: WhatsApp, Telegram, X, Facebook, Bluesky, e-mail, o link direto e o código
+para **incorporar o player em outro site** (um `<iframe>` que aponta para `embed.html?obra=<id>`, como no YouTube).
+
+O link compartilhado é `obra/<id>/`: uma pagininha com o título e a capa da obra (o que aparece na prévia do WhatsApp e
+das redes) que leva direto ao vídeo. Essas páginas são geradas a partir do `catalog.json`, com Python 3 e Pillow:
+
+```
+python3 tools/gerar-paginas-obras.py .
+```
+
+Rode de novo sempre que acrescentar ou mudar uma obra e suba a pasta `obra/`. Preencha antes o `siteUrl` em
+`js/config.js`: sem ele, algumas redes não mostram a imagem da prévia. Obra sem página ainda pode ser incorporada, mas o
+link de compartilhar dela dá erro até você gerar a página.
 
 ## 5. Enviar vídeos e capas para o Blossom
 
@@ -185,7 +201,7 @@ O site pode contar quantas pessoas assistiram cada obra (depois de 30 segundos a
 Este modelo é atualizado junto com o Satslodeon. Para trazer as novidades sem perder as suas mudanças, os arquivos que
 são "seus" ficam separados dos arquivos do sistema:
 
-- **Seus:** `js/config.js`, `catalog.json`, `profile.json`, `manifest.webmanifest`, `icon.svg`, `regras.html`, `posters/`.
+- **Seus:** `js/config.js`, `catalog.json`, `profile.json`, `manifest.webmanifest`, `icon.svg`, `regras.html`, `posters/`, `obra/`.
 - **Do sistema:** todo o resto (`js/`, `css/`, `vendor/` e as outras páginas).
 
 Para atualizar, copie do modelo os arquivos do sistema que mudaram, sem tocar nos seus. As mudanças de cada versão

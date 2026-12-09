@@ -1,20 +1,15 @@
 import { T } from "./texts.js";
 import { CONFIG } from "./config.js";
-import { resolveSources } from "./blossom.js";
-import { p2pSupported, playTorrent } from "./p2p.js";
-import { playHls } from "./hls-player.js";
+import { el } from "./dom.js";
+import { isNativeApp, loadCatalog, attachSources as attach } from "./catalog.js";
+import { createPlayer } from "./player.js";
+import { canShare, openShare } from "./share.js";
 import { requestInvoice, hasWebLN, payWithWebLN } from "./lightning.js";
 import { trackViews, fetchViews, countedSince } from "./stats.js";
 
 const app = document.getElementById("app");
 const dialog = document.getElementById("donate");
 let catalog;
-
-const el = (tag, props = {}, ...children) => {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children.filter((c) => c != null));
-  return node;
-};
 
 function toast(text) {
   const t = document.getElementById("toast");
@@ -23,20 +18,7 @@ function toast(text) {
   setTimeout(() => t.classList.remove("show"), 2200);
 }
 
-// Loads the first working source into <img>/<video>, moving on to the next one on error.
-function attachSources(media, blob, onSource) {
-  resolveSources(blob, catalog.blossomServers).then((sources) => {
-    let i = 0;
-    const tryNext = () => {
-      if (i >= sources.length) return media.dispatchEvent(new Event("allfailed"));
-      const url = sources[i++];
-      media.src = url;
-      onSource?.(new URL(url).host);
-    };
-    media.addEventListener("error", tryNext);
-    tryNext();
-  });
-}
+const attachSources = (media, blob, onSource) => attach(media, blob, catalog.blossomServers, onSource);
 
 // ---------- Home ----------
 
@@ -96,58 +78,31 @@ function renderFeed(startIndex) {
     const slide = el("section", { className: "slide" }, video,
       el("div", { className: "overlay" },
         el("h2", {}, work.title), el("p", {}, work.description), views,
-        catalog.lightningAddress ? el("button", { className: "btn", onclick: openDonate }, T.support) : null, src));
+        el("div", { className: "buttons" },
+          catalog.lightningAddress ? el("button", { className: "btn", onclick: openDonate }, T.support) : null,
+          canShare() ? el("button", { className: "btn ghost", onclick: () => openShare(dialog, work, toast) }, T.share) : null),
+        src));
     trackViews(video, work, catalog.stats, isNativeApp);
     // Shown once the slide is first loaded; hidden when the counter can't be reached.
-    slide.showViews = async () => {
+    const showViews = async () => {
       const count = await fetchViews(work, catalog.stats);
       if (count != null) views.textContent = T.views(count, countedSince(work, catalog.stats));
     };
     video.addEventListener("allfailed", () => slide.append(el("div", { className: "err" }, T.errorVideo)));
-    // Long films: HLS (pieces by hash on Blossom). Short films: torrent (P2P). Otherwise a plain file.
-    const mode = work.video.hls ? "hls" : work.video.torrent && p2pSupported() ? "p2p" : "direct";
-    const loadDirect = () => {
-      attachSources(video, work.video, (host) => (src.textContent = T.source(host)));
-      video.preload = "metadata";
-    };
+    const player = createPlayer(slide, video, work, catalog, {
+      onSource: (text, { downloadedMB } = {}) => {
+        src.textContent = text;
+        if (downloadedMB != null) src.dataset.mb = downloadedMB.toFixed(1); // for tests: total downloaded so far
+      },
+    });
     slide.load = () => {
       if (slide.loaded) return;
       slide.loaded = true;
-      slide.showViews();
-      if (mode === "direct") loadDirect(); // HLS and P2P start only when visible (see slide.show)
+      showViews();
+      player.load();
     };
-    // HLS or P2P first; if it can't start in time, fall back to the direct Blossom/fallback URLs.
-    slide.show = async () => {
-      if (mode === "direct" || slide.fellBack) return playWithSoundFallback(slide);
-      const resumeAt = slide.resumeAt;
-      try {
-        if (mode === "hls") {
-          slide.session = await playHls(video, work.video.hls, catalog.blossomServers, {
-            startAt: resumeAt,
-            onStats: ({ height, host, p2pShare }) => (src.textContent = T.sourceHls(height, host, p2pShare)),
-          });
-        } else {
-          const mirrors = await resolveSources({ ...work.video, fallback: [] }, catalog.blossomServers);
-          slide.session = await playTorrent(video, work.video, mirrors,
-            ({ peers, peerShare, downloadedMB }) => {
-              src.textContent = T.sourceP2P(peers, peerShare);
-              src.dataset.mb = downloadedMB.toFixed(1); // for tests: total downloaded so far
-            });
-          if (resumeAt) video.currentTime = resumeAt; // streamTo restarts the file; continue where we left
-        }
-      } catch (e) {
-        console.warn(`${mode.toUpperCase()} unavailable, using direct sources:`, e);
-        slide.fellBack = true;
-        loadDirect();
-      }
-      playWithSoundFallback(slide);
-    };
-    slide.hide = () => {
-      video.pause();
-      if (slide.session) slide.resumeAt = video.currentTime;
-      slide.session?.stop();
-      slide.session = null;
-    };
+    slide.show = player.show;
+    slide.hide = player.hide;
     slide.video = video;
     return slide;
   });
@@ -188,20 +143,6 @@ function renderFeed(startIndex) {
     slides.forEach((s) => observer.observe(s));
   });
   document.title = `${catalog.works[startIndex]?.title ?? ""} · ${T.appName}`;
-}
-
-// Browsers block autoplay with sound outside a user gesture; fall back to muted.
-async function playWithSoundFallback(slide) {
-  const video = slide.video;
-  try {
-    await video.play();
-  } catch {
-    video.muted = true;
-    try { await video.play(); } catch { return; }
-    if (slide.querySelector(".unmute")) return;
-    const unmute = el("button", { className: "unmute", onclick: () => { video.muted = false; unmute.remove(); } }, T.tapForSound);
-    slide.append(unmute);
-  }
 }
 
 // ---------- Donate ----------
@@ -286,72 +227,8 @@ function route() {
   else renderHome();
 }
 
-// The app ships a copy of the catalog, but prefers the published one so that new works
-// and Blossom hashes reach phones without a new APK. The signed copy on Nostr comes first;
-// GitHub Pages is the backup.
-const NOSTR_TIMEOUT_MS = 4000;
-const REMOTE_CATALOG_URL = CONFIG.remoteCatalogUrl;
-const REMOTE_TIMEOUT_MS = 5000;
-
-async function fetchCatalog(url, timeoutMs) {
-  const ctrl = new AbortController();
-  const timer = timeoutMs && setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, { cache: "no-cache", signal: ctrl.signal });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    if (!Array.isArray(data.works)) throw new Error("invalid catalog");
-    return data;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-// Relative fallback URLs (e.g. "posters/x.webp") must point to where the catalog came from.
-function absolutizeFallbacks(data, baseUrl) {
-  for (const work of data.works) {
-    for (const blob of [work.video, work.video?.hls, work.poster]) {
-      if (blob?.fallback) blob.fallback = blob.fallback.map((u) => new URL(u, baseUrl).href);
-      if (blob?.torrent) blob.torrent = new URL(blob.torrent, baseUrl).href;
-    }
-  }
-  return data;
-}
-
-async function loadCatalog(isNativeApp) {
-  // During development a test catalog can be chosen with ?catalogo=dev/<file>.json (localhost only;
-  // the Capacitor app also runs on https://localhost).
-  const testCatalog = new URLSearchParams(location.search).get("catalogo");
-  const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
-  if (isLocal && testCatalog) {
-    const url = new URL(testCatalog, location.href).href;
-    return absolutizeFallbacks(await fetchCatalog(url), url);
-  }
-  const localUrl = new URL("catalog.json", location.href).href;
-  try {
-    // Loaded on demand so that a problem with the Nostr code never stops the app from opening.
-    const { fetchNostrCatalog } = await import("./nostr-catalog.js");
-    const { catalog: data, event, relays } = await fetchNostrCatalog(NOSTR_TIMEOUT_MS);
-    console.info(`Catalog from Nostr (${new Date(event.created_at * 1000).toISOString()}, ${relays.join(", ")})`);
-    // Relative fallbacks ("posters/x.webp") point to the copies shipped with the app/site.
-    return absolutizeFallbacks(data, localUrl);
-  } catch (e) {
-    console.warn("Nostr catalog unavailable:", e);
-  }
-  if (isNativeApp && REMOTE_CATALOG_URL) {
-    try {
-      return absolutizeFallbacks(await fetchCatalog(REMOTE_CATALOG_URL, REMOTE_TIMEOUT_MS), REMOTE_CATALOG_URL);
-    } catch (e) {
-      console.warn("Remote catalog unavailable, using the bundled one:", e);
-    }
-  }
-  return absolutizeFallbacks(await fetchCatalog(localUrl), localUrl);
-}
-
-const isNativeApp = window.Capacitor?.isNativePlatform?.() ?? false;
-
 async function start() {
-  catalog = await loadCatalog(isNativeApp);
+  catalog = await loadCatalog();
   window.addEventListener("hashchange", route);
   route();
   // Inside the Capacitor app the files are already local; the service worker is only for the website.
